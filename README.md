@@ -176,6 +176,10 @@ recipe: a four-direction Imhof hillshade, an ice ramp and a warm rock ramp where
 the ADD rock-outcrop layer marks exposed rock, shadows tinted channel by channel,
 and contours drawn heavier on shaded slopes. The smallest text on a slide is 14 pt.
 
+`north_arrow_circle()` is the house north arrow, a glyph inside a ring with the letter
+N above it. It is the arrow to use on any BRI map, in place of `ggspatial`'s own
+styles, and it is also in the `landfall` package with the same geometry.
+
 ## Running the tests
 
 ```r

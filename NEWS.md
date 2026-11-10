@@ -1,5 +1,17 @@
 # frazil 0.1.0.9000 (development)
 
+* `north_arrow_circle()` is the BRI north arrow: a glyph inside a ring with the
+  letter N above it, as a style for
+  `ggspatial::annotation_north_arrow()`. `"delta"` is the swept, asymmetric
+  wedge and `"dart"` a plain arrowhead; either can be drawn open or with the
+  ring filled, and `halo` backs it against whatever the map puts underneath.
+  The region map now draws it in place of `ggspatial::north_arrow_minimal()`.
+  The same arrow is in the landfall package and the geometry is identical in
+  both, because the delta was fitted to a measured shape and two families of
+  BRI map drawing two slightly different arrows is drift nobody notices until
+  the sheets sit side by side. The defaults differ on purpose: here they are
+  the house map colors and the slide's 14 pt floor.
+
 * `save_slide()` now declares sRGB inside both files it writes, and
   `declare_srgb()` does the same for a PNG or a PDF written any other way.
   Neither export device says what its numbers mean, so until now a print shop
