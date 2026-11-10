@@ -1,33 +1,50 @@
 glyph_polygon <- function(g) Filter(function(x) inherits(x, "polygon"), g$children)[[1]]
+glyph_xy <- function(name) {
+  p <- glyph_polygon(north_arrow_circle(name))
+  cbind(as.numeric(p$x), as.numeric(p$y))
+}
+GLYPHS <- c("blade", "sastrugi", "dart")
 
-test_that("both glyphs draw, and they are not the same shape", {
-  dart <- north_arrow_circle("dart")
-  delta <- north_arrow_circle("delta")
-  expect_true(grid::is.grob(dart))
-  expect_true(grid::is.grob(delta))
-  expect_false(identical(length(glyph_polygon(dart)$x),
-                         length(glyph_polygon(delta)$x)))
+test_that("every glyph draws, and no two are the same shape", {
+  for (glyph in GLYPHS) expect_true(grid::is.grob(north_arrow_circle(glyph)))
+  # The blade has five corners, the dart four, and the sastrugi is sampled from
+  # four cubic curves, so all three differ in their vertex count alone.
+  expect_equal(nrow(glyph_xy("blade")), 5L)
+  expect_equal(nrow(glyph_xy("dart")), 4L)
+  expect_gt(nrow(glyph_xy("sastrugi")), 100L)
 })
 
-test_that("the glyph stays inside the ring", {
-  for (glyph in c("dart", "delta")) {
-    g <- north_arrow_circle(glyph)
-    p <- glyph_polygon(g)
-    x <- as.numeric(p$x); y <- as.numeric(p$y)
-    r <- sqrt((x - frazil:::ARROW_CX)^2 + (y - frazil:::ARROW_CY)^2)
+test_that("every glyph reaches the same radius inside the ring", {
+  # Each is scaled to GLYPH_R rather than to its own height, so all three sit in
+  # the ring with identical clearance. Fitting by height instead let a glyph
+  # whose widest point is low grow until its tip crowded the ring.
+  for (glyph in GLYPHS) {
+    p <- glyph_xy(glyph)
+    r <- sqrt((p[, 1] - frazil:::ARROW_CX)^2 + (p[, 2] - frazil:::ARROW_CY)^2)
+    expect_equal(max(r), frazil:::GLYPH_R, tolerance = 1e-9)
     expect_lt(max(r), frazil:::ARROW_R)
   }
 })
 
-test_that("the delta keeps the proportions it was fitted to", {
-  p <- glyph_polygon(north_arrow_circle("delta"))
-  x <- as.numeric(p$x); y <- as.numeric(p$y)
-  # The fitted shape is drawn 0.622 as wide as it is tall. That ratio is the
-  # first thing to go when the delta is redrawn from memory as a symmetric
-  # chevron, so the number is pinned here and not only in the constant.
-  expect_equal(diff(range(x)) / diff(range(y)), 0.622, tolerance = 0.01)
-  # Its lowest point is the left tip and not a point on its centre line. That
-  # one-sided sweep is the whole character of the shape.
+test_that("the blade keeps the proportions it was chosen at", {
+  p <- glyph_xy("blade")
+  x <- p[, 1]; y <- p[, 2]
+  # Drawn 0.480 as wide as it is tall. The number is pinned here and not only in
+  # the constant, because squaring up a shape like this is the first thing a
+  # later pass reaches for.
+  expect_equal(diff(range(x)) / diff(range(y)), 0.480, tolerance = 0.005)
+  # Its lowest corner is also its leftmost, which is the tack of the sail and
+  # the source of the asymmetry.
+  expect_equal(which.min(y), which.min(x))
+})
+
+test_that("the sastrugi leans, which is the whole character of it", {
+  p <- glyph_xy("sastrugi")
+  x <- p[, 1]; y <- p[, 2]
+  # Its crest stands well right of the middle of its own width, where a
+  # symmetric glyph would put it at the half way mark.
+  expect_gt((x[which.max(y)] - min(x)) / diff(range(x)), 0.55)
+  # And its lowest point is away at the other side, which is the long drift.
   expect_lt((x[which.min(y)] - min(x)) / diff(range(x)), 0.05)
 })
 
@@ -40,7 +57,7 @@ test_that("the arrow is drawn in a square viewport, so the ring is round", {
 })
 
 test_that("the colors default to the house map palette", {
-  g <- north_arrow_circle("delta")
+  g <- north_arrow_circle("blade")
   ring <- Filter(function(x) inherits(x, "circle"), g$children)[[1]]
   expect_equal(ring$gp$col, frazil:::MAP_COAST)
   # An unfilled ring carries fill = NA, which grid reads as no fill at all.
@@ -48,15 +65,15 @@ test_that("the colors default to the house map palette", {
   expect_equal(glyph_polygon(g)$gp$fill, frazil:::MAP_COAST)
   # Filling the ring swaps the two: the ring takes the glyph color and the
   # glyph is cut out of it in the page color.
-  f <- north_arrow_circle("delta", filled = TRUE)
+  f <- north_arrow_circle("blade", filled = TRUE)
   expect_equal(Filter(function(x) inherits(x, "circle"), f$children)[[1]]$gp$fill,
                frazil:::MAP_COAST)
   expect_equal(glyph_polygon(f)$gp$fill, frazil:::MAP_PAPER)
 })
 
 test_that("a halo adds a backing disc and a halo under the letter", {
-  plain <- north_arrow_circle("delta")
-  haloed <- north_arrow_circle("delta", halo = "#ffffff")
+  plain <- north_arrow_circle("blade")
+  haloed <- north_arrow_circle("blade", halo = "#ffffff")
   # One disc, plus one copy of the letter for each offset of its halo.
   expect_equal(length(haloed$children) - length(plain$children), 17)
   discs <- Filter(function(x) inherits(x, "circle"), haloed$children)
@@ -65,6 +82,9 @@ test_that("a halo adds a backing disc and a halo under the letter", {
   expect_gt(as.numeric(discs[[1]]$r), as.numeric(discs[[2]]$r))
 })
 
-test_that("an unknown glyph is refused", {
+test_that("the retired glyph is gone and an unknown one is refused", {
+  # The shape this replaced was the Starfleet insignia. Asking for it by its old
+  # name must fail rather than quietly draw something else.
+  expect_error(north_arrow_circle("delta"))
   expect_error(north_arrow_circle("compass"))
 })

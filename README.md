@@ -178,7 +178,11 @@ and contours drawn heavier on shaded slopes. The smallest text on a slide is 14 
 
 `north_arrow_circle()` is the house north arrow, a glyph inside a ring with the letter
 N above it. It is the arrow to use on any BRI map, in place of `ggspatial`'s own
-styles, and it is also in the `landfall` package with the same geometry.
+styles, and it is also in the `landfall` package and in the design library with the
+same geometry. The default glyph is `blade`, a five-cornered sail drawn with straight
+edges; `sastrugi` is a curved wind-carved ridge and `dart` a plain arrowhead. Every
+variant tried on the way to these is in the design-library repository under
+`cartography/symbols/north-arrows`.
 
 ## Running the tests
 

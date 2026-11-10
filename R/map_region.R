@@ -142,7 +142,7 @@ region_map <- function(L, layers = NULL, scale_bar = TRUE) {
     # 60 W, so the arrow leans 13.6 degrees. The ring is a circle and gives the
     # rotation away only through the N.
     p <- p + ggspatial::annotation_north_arrow(
-      location = "tl", which_north = "true", style = north_arrow_circle("delta"),
+      location = "tl", which_north = "true", style = north_arrow_circle("blade"),
       height = unit(0.62, "in"), width = unit(0.62, "in"),
       pad_x = unit(0.25, "in"), pad_y = unit(0.2, "in"))
   }

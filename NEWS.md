@@ -1,16 +1,30 @@
 # frazil 0.1.0.9000 (development)
 
 * `north_arrow_circle()` is the BRI north arrow: a glyph inside a ring with the
-  letter N above it, as a style for
-  `ggspatial::annotation_north_arrow()`. `"delta"` is the swept, asymmetric
-  wedge and `"dart"` a plain arrowhead; either can be drawn open or with the
-  ring filled, and `halo` backs it against whatever the map puts underneath.
-  The region map now draws it in place of `ggspatial::north_arrow_minimal()`.
-  The same arrow is in the landfall package and the geometry is identical in
-  both, because the delta was fitted to a measured shape and two families of
-  BRI map drawing two slightly different arrows is drift nobody notices until
-  the sheets sit side by side. The defaults differ on purpose: here they are
-  the house map colors and the slide's 14 pt floor.
+  letter N above it, as a style for `ggspatial::annotation_north_arrow()`. The
+  region map now draws it in place of `ggspatial::north_arrow_minimal()`. Any
+  glyph can be drawn open or with the ring filled, and `halo` backs it against
+  whatever the map puts underneath. The defaults are the house map colors and
+  the slide's 14 pt floor.
+* Three glyphs. `"blade"` is the default, a five-cornered sail with a hollow
+  luff and a broken leech, drawn with straight edges. `"sastrugi"` is the
+  curved alternative, a wind-carved snow ridge with a sharp crest, a short
+  scoured windward face and a long drift to leeward. `"dart"` is a plain
+  arrowhead. Each is scaled so its furthest point from the ring's center
+  reaches the same radius, rather than to its own height, so all three sit
+  inside the ring with identical clearance.
+* The glyph these replaced is gone, and asking for it by its old name is an
+  error rather than a silent substitution. It was the Star Trek Starfleet
+  insignia, a registered Paramount trademark, and it was retired for that
+  reason and not on taste. Every variant tried on the way to the replacements
+  is in the design-library repository under
+  `cartography/symbols/north-arrows`, that one included, as SVG with its own
+  measurements.
+* The same arrow is in the landfall package and in the design library's
+  `bri_figure_style.R`, and the geometry is identical in all three, checked
+  vertex by vertex rather than by reading the files side by side. Three
+  families of BRI map drawing three slightly different arrows is the kind of
+  drift nobody notices until the sheets sit next to each other.
 
 * `save_slide()` now declares sRGB inside both files it writes, and
   `declare_srgb()` does the same for a PNG or a PDF written any other way.
