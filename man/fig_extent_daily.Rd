@@ -44,7 +44,9 @@ April) the previous year is drawn too, dashed, so the season under way stays
 on the slide.
 }
 \details{
-Lines are five-day trailing means (\code{\link[=add_trailing_mean]{add_trailing_mean()}}). The record years
+Lines are five-day trailing means (\code{\link[=add_trailing_mean]{add_trailing_mean()}}), and the median and
+its bands are built from five-day means too (\code{\link[=five_day_climatology]{five_day_climatology()}}), so the
+distance between them is a like-for-like comparison. The record years
 are found from the file with \code{\link[=record_year]{record_year()}}, so a year from \code{amsr2_start}
 on takes a record only if it beats the earlier record by more than \code{offset}.
 The latest year's maximum is not final until the season peaks, so it cannot

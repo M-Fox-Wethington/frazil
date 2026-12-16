@@ -1,5 +1,13 @@
 # frazil 0.1.0.9000 (development)
 
+* `fig_extent_daily()` and `talking_numbers()` now compare five-day means with a
+  baseline of five-day means, from the new `five_day_climatology()`. They had
+  used NSIDC's climatology, which describes single-day extent, and a trailing
+  mean lags by about two days. The shortfall was therefore understated by about
+  0.44 million km2 in an average December and overstated by up to about 0.2
+  while ice grows in autumn. Single-day comparisons, ranks and records are
+  unchanged, and so is the animation, which draws single-day extent.
+
 * `north_arrow_circle()` is the BRI north arrow: a glyph inside a ring with the
   letter N above it, as a style for `ggspatial::annotation_north_arrow()`. The
   region map now draws it in place of `ggspatial::north_arrow_minimal()`. Any

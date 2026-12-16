@@ -143,7 +143,10 @@ The first call for a window builds its terrain, which takes about ten minutes at
 **Five-day means.** Daily extent is smoothed with a five-day trailing mean, the
 smoothing NSIDC uses when it reports daily extent and annual maxima and minima.
 Each value averages the days with data in the five calendar days ending on that
-date, so nothing is carried across the 1987-88 gap.
+date, so nothing is carried across the 1987-88 gap. A five-day mean is compared
+with a median of five-day means for the same day of the year, from
+`five_day_climatology()`, because NSIDC's published climatology describes single
+days and a trailing mean lags it by about two days.
 
 **The AMSR2 record rule.** Since 1 January 2025 the index has been built from the
 AMSR2 sensor, which reads Southern Hemisphere extent up to 0.15 million km² lower

@@ -67,6 +67,9 @@ add_line_groups <- function(d, max_gap = 3) {
 #' year, the mean, standard deviation and the 10th, 25th, 50th, 75th and 90th
 #' percentiles of extent over 1981 to 2010.
 #'
+#' The table describes single-day extent. Five-day trailing means belong against
+#' [five_day_climatology()], because a trailing mean lags the day it is dated to.
+#'
 #' @inheritParams read_daily_extent
 #' @return A data frame with `doy`, `mean`, `sd`, `p10`, `p25`, `p50`, `p75`
 #'   and `p90`.
@@ -76,6 +79,52 @@ read_climatology <- function(cache = frazil_paths()$cache) {
   readr::read_csv(f, skip = 2,
                   col_names = c("doy", "mean", "sd", "p10", "p25", "p50", "p75", "p90"),
                   col_types = "iddddddd", trim_ws = TRUE, progress = FALSE)
+}
+
+#' Day-of-year climatology of five-day mean extent
+#'
+#' The baseline for the five-day trailing means that [add_trailing_mean()]
+#' gives. NSIDC's own table ([read_climatology()]) describes single-day extent,
+#' and a trailing mean lags by about two days. While ice is melting fast in
+#' December the lag puts a five-day mean about 0.4 million km2 above the
+#' single-day value, so comparing it with NSIDC's table understates a shortfall.
+#'
+#' The five-day mean is taken for every calendar day of the baseline years,
+#' over the days with data in the five calendar days ending on it. A day needs
+#' at least two values, which the every-other-day record before August 1987
+#' always has, so the gap of 1987-88 is left out. The statistics are then taken
+#' by day of the year. The same steps run on single-day extent, with the
+#' every-other-day record interpolated, reproduce NSIDC's median to within 0.06
+#' million km2 on every day of the year.
+#'
+#' @param d The table from [read_daily_extent()], not cut to fewer years than
+#'   `baseline`.
+#' @param baseline First and last year of the baseline.
+#' @inheritParams read_daily_extent
+#' @return A data frame with the columns of [read_climatology()].
+#' @export
+five_day_climatology <- function(d = read_daily_extent(cache), baseline = c(1981, 2010),
+                                 cache = frazil_paths()$cache) {
+  if (min(d$year) > baseline[1] || max(d$year) < baseline[2]) {
+    stop(sprintf("The daily record given does not cover the baseline years %d to %d.",
+                 baseline[1], baseline[2]), call. = FALSE)
+  }
+  day <- seq(as.Date(sprintf("%d-01-01", baseline[1])),
+             as.Date(sprintf("%d-12-31", baseline[2])), by = "day")
+  t  <- as.numeric(d$date)
+  cs <- c(0, cumsum(d$extent))
+  hi <- findInterval(as.numeric(day) + 0.5, t)
+  lo <- findInterval(as.numeric(day) - 4.5, t)
+  data.frame(doy = as.integer(format(day, "%j")), n_days = hi - lo,
+             extent5 = (cs[hi + 1] - cs[lo + 1]) / (hi - lo)) |>
+    filter(n_days >= 2) |>
+    group_by(doy) |>
+    summarise(mean = mean(extent5), sd = stats::sd(extent5),
+              p10 = quantile(extent5, 0.10, names = FALSE),
+              p25 = quantile(extent5, 0.25, names = FALSE),
+              p50 = quantile(extent5, 0.50, names = FALSE),
+              p75 = quantile(extent5, 0.75, names = FALSE),
+              p90 = quantile(extent5, 0.90, names = FALSE), .groups = "drop")
 }
 
 #' Monthly mean sea ice extent

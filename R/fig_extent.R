@@ -9,7 +9,9 @@
 #' April) the previous year is drawn too, dashed, so the season under way stays
 #' on the slide.
 #'
-#' Lines are five-day trailing means ([add_trailing_mean()]). The record years
+#' Lines are five-day trailing means ([add_trailing_mean()]), and the median and
+#' its bands are built from five-day means too ([five_day_climatology()]), so the
+#' distance between them is a like-for-like comparison. The record years
 #' are found from the file with [record_year()], so a year from `amsr2_start`
 #' on takes a record only if it beats the earlier record by more than `offset`.
 #' The latest year's maximum is not final until the season peaks, so it cannot
@@ -29,10 +31,11 @@ fig_extent_daily <- function(date = NULL, out_dir = frazil_paths()$output, name 
                              first_year = 1979, amsr2_start = 2025, offset = 0.15,
                              cache = frazil_paths()$cache) {
   end_date <- if (is.null(date)) NULL else as.Date(date)
-  d <- read_daily_extent(cache) |> add_trailing_mean() |> filter(year >= first_year)
+  all_days <- read_daily_extent(cache)
+  d <- all_days |> add_trailing_mean() |> filter(year >= first_year)
   if (!is.null(end_date)) d <- d[d$date <= end_date, ]
   d <- d |> mutate(doy = as.integer(format(date, "%j"))) |> add_line_groups()
-  clim <- read_climatology(cache) |> filter(doy <= 365)
+  clim <- five_day_climatology(all_days) |> filter(doy <= 365)
 
   latest_date <- max(d$date)
   latest_year <- as.integer(format(latest_date, "%Y"))

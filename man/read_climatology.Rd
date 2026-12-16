@@ -18,3 +18,7 @@ Reads \verb{S_seaice_extent_climatology_1981-2010_v4.0.csv}: for each day of the
 year, the mean, standard deviation and the 10th, 25th, 50th, 75th and 90th
 percentiles of extent over 1981 to 2010.
 }
+\details{
+The table describes single-day extent. Five-day trailing means belong against
+\code{\link[=five_day_climatology]{five_day_climatology()}}, because a trailing mean lags the day it is dated to.
+}

@@ -27,7 +27,7 @@
 NULL
 
 utils::globalVariables(c(
-  "extent", "year", "month", "day", "date", "missing", "source", "extent5",
+  "extent", "year", "month", "day", "date", "missing", "source", "extent5", "n_days",
   "piece", "line_id", "doy", "area", "sector", "base", "dep", "label", "clim",
   "p10", "p25", "p50", "p75", "p90", "max5", "max_doy", "min5", "min_doy",
   "anom", "idx", "run12", "fit", "pct", "pct_lo", "pct_hi", "role", "slope",

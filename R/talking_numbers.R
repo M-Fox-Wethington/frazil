@@ -32,14 +32,18 @@ talking_numbers <- function(date = NULL, file = NULL, sites = bri_sites,
   d <- read_daily_extent(cache) |> add_trailing_mean() |> filter(year >= first_year)
   if (!is.null(end_date)) d <- d[d$date <= end_date, ]
   d <- d |> mutate(doy = as.integer(format(date, "%j")), md = format(date, "%m-%d"))
-  clim <- read_climatology(cache)
+  clim  <- read_climatology(cache)              # single-day extent
+  clim5 <- five_day_climatology(cache = cache)  # five-day means
   last <- tail(d, 1)
   cm   <- clim[clim$doy == min(last$doy, 365), ]
+  cm5  <- clim5[clim5$doy == min(last$doy, 365), ]
 
   say("== Latest day: %s", format(last$date))
   say("Extent: single day %.3f, five-day mean %.3f million km2", last$extent, last$extent5)
-  say("1981-2010 median for the date %.3f; below it by %.3f (single) / %.3f (five-day)",
-      cm$p50, cm$p50 - last$extent, cm$p50 - last$extent5)
+  say("1981-2010 median for the date: single day %.3f, five-day mean %.3f", cm$p50, cm5$p50)
+  say("Below it by: single day %.3f (%.0f%%), five-day mean %.3f (%.0f%%)",
+      cm$p50 - last$extent, 100 * (1 - last$extent / cm$p50),
+      cm5$p50 - last$extent5, 100 * (1 - last$extent5 / cm5$p50))
   same <- lapply(first_year:last$year, function(y) {
     target <- as.Date(sprintf("%d-%s", y, last$md))
     x <- d |> filter(abs(as.numeric(date - target)) <= 1) |>
@@ -80,8 +84,8 @@ talking_numbers <- function(date = NULL, file = NULL, sites = bri_sites,
       amsr2_start, paste(pre$year[pre$max5 < cur$max5 + offset], collapse = ", "))
   say("%d minimum: %.2f on %s, rank %d of %d", cur$year, cur$min5, cur$min_date,
       rank(ann$min5)[ann$year == cur$year], nrow(ann))
-  say("Median curve: low %.2f (day %d), high %.2f (day %d)", min(clim$p50),
-      clim$doy[which.min(clim$p50)], max(clim$p50), clim$doy[which.max(clim$p50)])
+  say("Median curve: low %.2f (day %d), high %.2f (day %d)", min(clim5$p50),
+      clim5$doy[which.min(clim5$p50)], max(clim5$p50), clim5$doy[which.max(clim5$p50)])
 
   win <- d |> filter(date > last$date - 366) |> mutate(doy365 = pmin(doy, 365)) |>
     left_join(clim |> select(doy, p50), by = c("doy365" = "doy"))
